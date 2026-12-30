@@ -1,0 +1,6 @@
+# Appendix A 4x3 exceedance matrix R(s_k, t_m)
+tier,2035,2055,2100
+Tier 1 (Severe disruption),0.18,0.36,0.50
+Tier 2 (Decimation),0.06,0.15,0.24
+Tier 3 (Permanent lock-in),0.02,0.07,0.14
+Tier 4 (Human extinction),0.005,0.025,0.05

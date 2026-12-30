@@ -1,0 +1,230 @@
+{
+  "fig1": {
+    "s_star": 0.9,
+    "p_doom_A": 0.050000000000000044,
+    "p_doom_B": 0.04999999999999993,
+    "E_harm_A": 0.101157,
+    "E_harm_B": 0.325893,
+    "E_harm_A_ccdf": 0.101157,
+    "E_harm_B_ccdf": 0.325893,
+    "ratio_B_over_A": 3.2217,
+    "diff_B_minus_A": 0.224736,
+    "tail_mean_above_090": 0.967568,
+    "tail_contribution_each": 0.048378,
+    "prob_A_020_to_090": 0.059438,
+    "prob_B_020_to_090": 0.505747,
+    "prob_A_050_to_090": 0.007187,
+    "prob_B_050_to_090": 0.244147,
+    "weights_A": {
+      "w1_near_zero": 0.87,
+      "w2_moderate": 0.08,
+      "w_tail": 0.05
+    },
+    "weights_B": {
+      "w1_near_zero": 0.42,
+      "w2_decimation": 0.38,
+      "w3_lockin": 0.15,
+      "w_tail": 0.05
+    }
+  },
+  "fig2": {
+    "target_R_2100": 0.1,
+    "R1_2035": 2.413,
+    "R1_2050": 8.927,
+    "R1_2100": 10.0,
+    "R2_2035": 0.013,
+    "R2_2050": 0.48,
+    "R2_2100": 10.0,
+    "peak1_year": 2037.25,
+    "peak2_year": 2079.55,
+    "traj1_int1": {
+      "R_end": 0.0765,
+      "delta_R_pp": 2.3521,
+      "rel_reduction_pct": 23.5211,
+      "delta_E_disc_2pct_pp": 1.8349
+    },
+    "traj1_int2": {
+      "R_end": 0.0794,
+      "delta_R_pp": 2.063,
+      "rel_reduction_pct": 20.6301,
+      "delta_E_disc_2pct_pp": 1.346
+    },
+    "traj2_int1": {
+      "R_end": 0.0992,
+      "delta_R_pp": 0.0801,
+      "rel_reduction_pct": 0.8007,
+      "delta_E_disc_2pct_pp": 0.0594
+    },
+    "traj2_int2": {
+      "R_end": 0.0566,
+      "delta_R_pp": 4.3417,
+      "rel_reduction_pct": 43.4173,
+      "delta_E_disc_2pct_pp": 1.6905
+    }
+  },
+  "fig3_and_appendix_A": {
+    "horizons": [
+      2035,
+      2055,
+      2100
+    ],
+    "R_matrix": [
+      [
+        0.18,
+        0.36,
+        0.5
+      ],
+      [
+        0.06,
+        0.15,
+        0.24
+      ],
+      [
+        0.02,
+        0.07,
+        0.14
+      ],
+      [
+        0.005,
+        0.025,
+        0.05
+      ]
+    ],
+    "R_incremental_matrix": [
+      [
+        0.18,
+        0.18,
+        0.14
+      ],
+      [
+        0.06,
+        0.09,
+        0.09
+      ],
+      [
+        0.02,
+        0.05,
+        0.07
+      ],
+      [
+        0.005,
+        0.02,
+        0.025
+      ]
+    ],
+    "disjoint_bins_2100": {
+      "P0_below_s1": 0.5,
+      "P1_disruption": 0.26,
+      "P2_decimation": 0.1,
+      "P3_lockin": 0.09,
+      "P4_extinction": 0.05
+    },
+    "axiologies": {
+      "Near-Term Direct Welfare (living cohort, B life-eq.)": {
+        "unit": "B lives-eq.",
+        "S_vector": [
+          0.2,
+          1.5,
+          2.0,
+          8.2
+        ],
+        "dS_vector": [
+          0.2,
+          1.3,
+          0.5,
+          6.199999999999999
+        ],
+        "bin_probs_2100": [
+          0.26,
+          0.1,
+          0.09,
+          0.05
+        ],
+        "contributions": [
+          0.052000000000000005,
+          0.14999999999999997,
+          0.18000000000000002,
+          0.41
+        ],
+        "total_E_harm": 0.792,
+        "total_abel_check": 0.792,
+        "shares_pct": [
+          6.57,
+          18.94,
+          22.73,
+          51.77
+        ]
+      },
+      "Bounded Intergen. Welfare (fraction of potential, \u03c6)": {
+        "unit": "\u03c6 \u2208 [0,1]",
+        "S_vector": [
+          0.02,
+          0.15,
+          0.55,
+          1.0
+        ],
+        "dS_vector": [
+          0.02,
+          0.13,
+          0.4,
+          0.44999999999999996
+        ],
+        "bin_probs_2100": [
+          0.26,
+          0.1,
+          0.09,
+          0.05
+        ],
+        "contributions": [
+          0.005200000000000001,
+          0.014999999999999996,
+          0.04950000000000001,
+          0.05
+        ],
+        "total_E_harm": 0.11970000000000001,
+        "total_abel_check": 0.1197,
+        "shares_pct": [
+          4.34,
+          12.53,
+          41.35,
+          41.77
+        ]
+      },
+      "Totalist Longtermist (10\u00b9\u2076 life-eq. benchmark)": {
+        "unit": "lives-eq.",
+        "S_vector": [
+          200000000.0,
+          1500000000.0,
+          3000000000000000.0,
+          1e+16
+        ],
+        "dS_vector": [
+          200000000.0,
+          1300000000.0,
+          2999998500000000.0,
+          7000000000000000.0
+        ],
+        "bin_probs_2100": [
+          0.26,
+          0.1,
+          0.09,
+          0.05
+        ],
+        "contributions": [
+          52000000.0,
+          149999999.99999997,
+          270000000000000.03,
+          500000000000000.0
+        ],
+        "total_E_harm": 770000202000000.0,
+        "total_abel_check": 770000202000000.0,
+        "shares_pct": [
+          0.0,
+          0.0,
+          35.06,
+          64.94
+        ]
+      }
+    }
+  }
+}

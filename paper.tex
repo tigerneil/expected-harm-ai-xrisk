@@ -1,0 +1,421 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[round,authoryear]{natbib}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!55!black,
+    pdftitle={From Probability to Expectation: Replacing p(Doom) with Expected Harm in AI Existential Risk Assessment},
+    pdfsubject={AI Existential Risk, Probabilistic Risk Assessment, Decision Theory}
+}
+
+\newtheorem{proposition}{Proposition}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.2em}
+
+\title{\textbf{From Probability to Expectation: Replacing $p(\mathrm{Doom})$ with Expected Harm in AI Existential Risk Assessment}}
+\author{Working Paper / Preprint Draft}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The informal metric $p(\mathrm{doom})$---the subjective probability of existential catastrophe from advanced artificial intelligence---has become a pervasive shorthand in technical AI safety, philanthropy, media coverage, and policy debates. While useful as a conversational focal point, a single scalar probability is definitionally ambiguous, collapses heterogeneous catastrophic trajectories into an approximately binary event, remains silent on timing, and maps poorly onto resource allocation. This paper proposes replacing---or at minimum systematically supplementing---$p(\mathrm{doom})$ with an expectation of harm, $E[\mathrm{Harm}]$, which integrates a probability distribution over possible outcomes weighted by an explicit severity or disvalue function. We formalize discrete, continuous, and measure-theoretic versions of $E[\mathrm{Harm}]$, unite time-indexed threshold risk curves with classical consequence-exceedance curves through a bivariate exceedance surface $R(s, t)$, and prove that $E[\mathrm{Harm}]$ strictly generalizes $p(\mathrm{doom})$ while recovering both near-term welfare benchmarks and longtermist tail-dominance results as special cases. Stylized numerical illustrations demonstrate how identical $p(\mathrm{doom})$ figures can conceal more than threefold differences in expected harm and induce complete preference reversals across mitigation portfolios with different deployment lags. Addressing measurement challenges, deep structural uncertainty, and normative contestability, we argue that shifting discourse toward $E[\mathrm{Harm}]$ and underlying risk curves does not eliminate subjectivity---it converts implicit, unexamined assumptions into auditable parameters aligned with standard risk-assessment practices in nuclear safety, climate economics, and biosecurity.
+
+\medskip
+\noindent\textbf{Keywords:} AI existential risk; $p(\mathrm{doom})$; expected harm; probabilistic risk assessment; risk curves; decision theory; AI governance; longtermism
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The Prevalence and Spread of $p(\mathrm{doom})$ Estimates}
+
+Over the past several years, public and scholarly debates regarding advanced artificial intelligence have increasingly centered on a single summary statistic: $p(\mathrm{doom})$, the subjective probability that AI development leads to human extinction or comparably permanent, severe disempowerment \citep{roose2023pdoom,danish2026pdoom}. Originating as an informal shorthand in online rationality and AI safety communities around 2009, the term entered mainstream discourse following rapid advances in frontier foundation models, high-profile warnings from Turing Award laureates and laboratory executives, and international governance summits \citep{roose2023pdoom,bengio2025iasr,bengio2026iasr}. In journalistic profiles, legislative hearings, and technical workshops alike, researchers and executives are routinely asked to state their ``number''---as though a single percentage could summarize both scientific belief and policy urgency.
+
+Empirical elicitations reveal both widespread non-zero concern and extraordinary dispersion. In the largest survey of published AI researchers to date, \citet[][first posted 2024, $N = 2{,}778$, 15\% response rate]{grace2025thousands} found that respondents assigned a median probability of 5\% (mean 9.0\%, down from 14\% in the 2022 wave) to ``extremely bad'' long-run outcomes of high-level machine intelligence (HLMI), such as human extinction. Across four differently framed items asking specifically about human extinction or permanent, severe disempowerment, medians were 5\% or 10\%, and between 37.8\% and 51.4\% of respondents assigned at least a 10\% probability (with roughly one in ten assigning 25\% or more). Notably, substantial concern persisted even among optimists: while 68.3\% judged good outcomes from superhuman AI more likely than bad, 48\% of those net optimists still assigned at least a 5\% probability to extremely bad outcomes \citep{grace2025thousands}.
+
+Structured forecasting tournaments produce markedly lower yet still widely dispersed figures. In the Existential Risk Persuasion Tournament (XPT) conducted by the Forecasting Research Institute in 2022 with 169 domain experts and superforecasters \citep{karger2023xpt}, the median AI domain expert estimated a 3.0\% chance of AI-caused human extinction by 2100 (interquartile range: 0.25\%--12\%), whereas the median superforecaster estimated 0.38\% (75th percentile: 1.0\%, 25th percentile near zero)---a gap exceeding two orders of magnitude between the upper quartile of domain experts and the lower quartile of general forecasters \citep{narayanan2026unreliable}. Individual public statements span an even wider chasm, ranging from under 0.01\% to above 99.9\% (Table~\ref{tab:estimates}; \citealp{danish2026pdoom}).
+
+\begin{table}[htbp]
+\centering
+\caption{Selected empirical survey aggregates and public $p(\mathrm{doom})$ estimates, illustrating dispersion across speakers, event definitions, and time horizons.}
+\label{tab:estimates}
+\footnotesize
+\begin{tabular}{@{}p{3.1cm}p{2.7cm}p{2.1cm}p{4.3cm}p{2.7cm}@{}}
+\toprule
+\textbf{Source / Speaker} & \textbf{Role / Sample} & \textbf{Reported Value} & \textbf{Stated Definition \& Horizon} & \textbf{Source Basis} \\
+\midrule
+Yann LeCun (2024) & Turing Award laureate; Meta / AMI Labs & $<0.01\%$ & ``Less likely than an asteroid strike'' (unbounded) & Public statement \citep{danish2026pdoom} \\
+XPT Superforecasters (2022) & Forecasting tournament & 0.38\% med.\ (75th: 1\%) & AI-caused human extinction by 2100 & \citet{karger2023xpt}; \citet{narayanan2026unreliable} \\
+XPT AI Experts (2022) & Forecasting tournament & 3.0\% med.\ (IQR: 0.25--12\%) & AI-caused human extinction by 2100 & \citet{karger2023xpt}; \citet{narayanan2026unreliable} \\
+AI Authors Survey (2023) & $N=2{,}778$ published AI researchers & 5\% med.\ (mean 9.0\%) & ``Extremely bad'' HLMI outcome (e.g., extinction); 5--10\% med.\ framed & \citet{grace2025thousands} \\
+Toby Ord (2020/2023) & Philosopher, Oxford Univ. & 10\% & Existential catastrophe, unaligned AI (~100 yr) & \citet{ord2020precipice,ord2024revisited} \\
+Geoffrey Hinton (2024) & Nobel laureate; Univ.\ of Toronto & 10\%--20\% & Extinction or loss of control within ~30 yr & Interview \citep{danish2026pdoom} \\
+Yoshua Bengio (2023) & Turing Award laureate; Mila / LawZero & $\sim$20\% & Catastrophic outcome (HLMI \& misuse/misalignment) & Interview \citep{danish2026pdoom} \\
+Dario Amodei (2025) & CEO, Anthropic & 10\%--25\% & Things go ``really, really badly'' (broader than extinction) & Interview \citep{danish2026pdoom} \\
+Paul Christiano (2023) & Former OpenAI alignment lead & $\sim$50\% (10--20\% takeover) & Irreversible loss within ~10 yr of powerful AI; 10--20\% takeover & Public post \citep{danish2026pdoom} \\
+Eliezer Yudkowsky (2023) & Founder, MIRI & $>95\%$ & Human extinction from unaligned superintelligence & Statements \citep{danish2026pdoom} \\
+Roman Yampolskiy (2024) & Computer scientist, Univ.\ of Louisville & $>99.9\%$ & Catastrophic failure / doom over 100 yr & Statement \citep{danish2026pdoom} \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.3em}\raggedright\scriptsize\textit{Note:} Entries compiled from peer-reviewed surveys, forecasting reports, and secondary compilations of dated public statements \citep{danish2026pdoom}. As Section~2.3 analyzes, these values do not measure a common event and should not be averaged or directly ranked without normalizing definitions and horizons.
+\end{table}
+
+\subsection{Emerging Critiques and the Case for Expected Harm}
+
+This vast dispersion---and the rhetorical prominence of raw probabilities---has provoked sharp methodological criticism from both inside and outside the AI safety community. Critics including Stephen Casper have noted in public statements and interviews that raw $p(\mathrm{doom})$ figures lack a strong empirical or evidentiary foundation, that the referent of ``doom'' is poorly specified, that estimates shift dramatically with the chosen time horizon, and that a single probability offers minimal guidance for prioritizing concrete technical or governance interventions because it omits \emph{when} and \emph{how} harms materialize \citep[see also][]{casper2026commentary,king2024stop,roose2023pdoom}. \citet{narayanan2026unreliable} similarly argue that existential risk probabilities suffer from both an absent historical reference class (blocking inductive calibration) and the lack of a validated causal theory (blocking deductive derivation), risking ``pseudo-quantification'' when treated by policymakers as objective measurements. In parallel, scholars of intelligence analysis and national security decision-making emphasize that communicating bare event probabilities without distinguishing analytic confidence, evidentiary basis, and disagreement ranges misleads decision-makers \citep{friedman2012assessing,friedman2018confidence}.
+
+As a pragmatic alternative to raw $p(\mathrm{doom})$, Casper has advocated reporting \emph{risk curves} indexed to explicit harm thresholds and dates---for example, estimating the cumulative probability that AI-triggered events kill more than 90\% of the human population by successive future years \citep{casper2026commentary}. This recommendation echoes a half-century tradition in probabilistic risk assessment (PRA), where engineers and safety regulators abandoned single failure probabilities in favor of consequence-exceedance curves \citep{farmer1967siting,usnrc1975wash1400,kaplan1981quantitative}.
+
+Yet risk curves, while vastly more informative than scalar thresholds, stop one step short of a decision-theoretic summary metric when policymakers must allocate finite budgets, research talent, or regulatory stringency across competing interventions. This paper proposes completing that bridge by replacing---or systematically supplementing---$p(\mathrm{doom})$ with an \emph{expectation of harm}, $E[\mathrm{Harm}]$, formed by integrating a probability distribution over graded outcomes weighted by an explicit severity or disvalue function. Crucially, this shift does not introduce foreign decision-theoretic machinery into AI safety. Much of the existing philosophical and economic literature on existential risk---from \citet{bostrom2013priority} and \citet{ord2020precipice} to \citet{jones2024dilemma,jones2025spend} and \citet{growiec2026economics}---already relies on expected-value reasoning to explain why modest probabilities of extreme loss can justify large mitigation investments. Replacing $p(\mathrm{doom})$ with $E[\mathrm{Harm}]$ makes that underlying logic explicit, mathematically coherent, and comparable across risks and interventions.
+
+\subsection{Contributions and Paper Structure}
+
+This paper makes four contributions. First, it provides a systematic taxonomy and formal diagnosis of the structural pathologies of $p(\mathrm{doom})$ (Section~2), establishing an equivalence pathology for threshold metrics and disentangling four hidden degrees of freedom that contaminate comparisons across speakers. Second, it formalizes $E[\mathrm{Harm}]$ across discrete, continuous, mixed, and dynamic settings (Section~3), unifying Casper's time-indexed threshold curves with Kaplan--Garrick consequence-exceedance curves via a bivariate exceedance surface $R(s, t)$, proving a generalization and longtermist-limit proposition, and embedding second-order epistemic uncertainty and multi-risk portfolio allocation. Third, it illustrates the operational advantages of $E[\mathrm{Harm}]$ using two reproducible stylized models---demonstrating a $3.22\times$ divergence in expected harm at identical $p(\mathrm{doom}) = 5\%$ and a complete ranking reversal between near-term governance and long-horizon alignment at identical $p(\mathrm{doom}) = 10\%$---and benchmarks AI risk metrics against nuclear, climate, and pandemic risk science (Section~4). Fourth, it candidly examines normative subjectivity, fat-tailed structural uncertainty, and elicitation design (Section~5), positions the proposal relative to longtermism, macroeconomics, and frontier governance (Section~6), and provides a worked operational protocol translating a discrete 4-tier $\times$ 3-horizon survey matrix into $E[\mathrm{Harm}]$ under competing axiologies (Appendix~\ref{app:worked}).
+
+\section{Limitations of $p(\mathrm{Doom})$}
+
+Although ``probability of doom'' functions as an accessible shorthand in informal conversation, its mathematical form---a single scalar $\Pr(E) \in [0, 1]$ attached to an ambiguously defined indicator event $E$---induces three interlocking analytical failures: binary collapse of severity, temporal silence, and cross-speaker non-comparability.
+
+\subsection{Binary Collapse and Outcome Gradation}
+
+Treating catastrophe as an approximately binary event forces an analyst to draw a single dividing line $s^*$ across a richly structured continuum of adverse futures. Yet plausible downside trajectories from advanced AI differ profoundly in scale, reversibility, and moral character:
+
+\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{Acute, recoverable global shocks and decimation.} AI-enabled cyberattacks on critical infrastructure, engineered biological outbreaks, or escalated conventional and nuclear conflicts could inflict catastrophic near-term casualties---for instance, the 10\% (``decimation'') or 25\% global population loss heuristics proposed by \citet{kemp2022endgame}---without extinguishing humanity or permanently arresting civilization.
+    \item \textbf{Protracted stagnation and institutional lock-in.} Rather than causing sudden mortality, advanced AI could entrench totalitarian surveillance, severe economic concentration, or permanent ideological homogeneity, producing a mediocre or low-value human trajectory persisting indefinitely \citep{bostrom2002existential,bostrom2013priority,macaskill2022whatweowe}.
+    \item \textbf{Gradual disempowerment.} Humans could survive biologically while progressively losing practical influence over economic, cultural, and political systems through incremental competitive delegation to autonomous systems---an outcome requiring neither sudden capability jumps nor overtly malicious intent \citep{kulveit2025gradual}.
+    \item \textbf{Human extinction and irreversible collapse.} Full annihilation of \emph{Homo sapiens} or an unrecoverable collapse of the biosphere eliminates all subsequent human experience and potential.
+    \item \textbf{Negative-value outcomes (suffering risks).} Some philosophical frameworks distinguish trajectories worse than non-existence---for example, scenarios involving extreme, persistent suffering of biological or digital moral patients---from mere forfeiture of positive potential \citep{bostrom2013priority}.
+\end{enumerate}
+
+A binary threshold probability cannot distinguish among these states above \emph{or} below the cutoff. This defect can be stated formally.
+
+\begin{proposition}[Equivalence Pathology of Threshold Metrics]
+Let $\mathcal{P}$ be the space of probability distributions over normalized harm severity $S \in [0, 1]$ (with $S = 0$ representing no harm relative to baseline and $S = 1$ representing maximal harm), and let $M_{s^*}(P) = P(S \ge s^*)$ denote a threshold metric for fixed cutoff $s^* \in (0, 1)$. Then for any fixed value $q = M_{s^*}(P) \in (0, 1)$, the expected harm $E_P[S]$ over the equivalence class $\{P \in \mathcal{P} : P(S \ge s^*) = q\}$ spans
+\begin{equation*}
+q s^* \le E_P[S] \le (1 - q) s^* + q,
+\end{equation*}
+strictly below the upper bound if $P$ has no point mass at $s^*$.
+\end{proposition}
+
+\begin{proof}
+The lower bound is attained by placing mass $1 - q$ at $S = 0$ and mass $q$ at $S = s^*$, yielding $E[S] = q s^*$. Approaching the upper bound from below, place mass $1 - q$ at $S = s^* - \varepsilon$ for arbitrarily small $\varepsilon > 0$ and mass $q$ at $S = 1$, yielding $E[S] = (1 - q)(s^* - \varepsilon) + q \to s^* + q(1 - s^*)$.
+\end{proof}
+
+The magnitude of this blind spot is striking. At the survey-median value $q = p(\mathrm{doom}) = 0.05$ and a high threshold $s^* = 0.90$, Proposition~1 implies that $E_P[S]$ can lie anywhere between $0.045$ and $0.905$---a \textbf{twentyfold range}---depending solely on how probability mass is distributed below and above the threshold. Even if an analyst restricts attention exclusively to the 95\% ``non-doom'' regime, a future with near-zero intermediate harm and a future burdened by high odds of severe decimation or partial lock-in receive identical $p(\mathrm{doom})$ scores. Conversely, above $s^*$, an event destroying 90\% of value and an event representing complete extinction (or worse) are scored identically. As \citet{kaplan1981quantitative} warned in nuclear risk analysis, collapsing an entire consequence distribution into a single indicator number systematically discards the shape of risk that distinguishes manageable crises from civilizational dead ends.
+
+\subsection{Temporal Silence and Prioritization Failure}
+
+Second, $p(\mathrm{doom})$ is structurally silent on \emph{timing}. Two experts who agree that cumulative existential risk by 2100 equals 10\% may hold radically incompatible beliefs about the underlying hazard profile: one may anticipate a sharp surge in risk during the 2030s driven by rapid agentic deployment and competitive racing \citep{hendrycks2023overview}, while another may anticipate negligible acute risk before 2050 followed by slow, compounding institutional erosion toward 2080 \citep{kulveit2025gradual}.
+
+Ignoring the timing of risk breaks resource allocation for four distinct reasons:
+
+\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{Intervention lead times and durability.} Policy instruments differ sharply in activation lag $\delta_a$ and persistence. Incident-reporting mandates, compute-threshold evaluations, and deployment kill-switches can be fielded within 1--3 years, whereas foundational interpretability guarantees, formally verified architectures, and enforceable international arms-control treaties may require 10--20 years to mature. When risk is front-loaded, a slow-maturing optimal safeguard arrives too late; when risk is back-loaded, a temporary near-term patch expires before the hazard peaks.
+    \item \textbf{Cumulative versus per-period risk distortion.} \citet{thorstad2023highrisk} demonstrates that framing existential risk as a \emph{cumulative} probability over long horizons conflates modest per-period hazards with high cumulative failure probabilities and obscures the \emph{per-century} or \emph{annual} hazard reductions that feasible contemporary policies can actually achieve. An intervention that cuts annual hazard rate $h(t)$ by 20\% over a single decade yields very different absolute cumulative reductions depending on both baseline $h(t)$ and the survival trajectory over subsequent centuries.
+    \item \textbf{Competing background hazards.} Risk reductions from addressing AI-specific failure modes interact multiplicatively with unaltered background risks (such as nuclear escalation, engineered pandemics, or natural catastrophes). Because an existential catastrophe can occur at most once, saving humanity from AI risk in year $t$ preserves only the survival probability against non-AI risks over $[t, \infty)$ \citep{thorstad2023highrisk,jones2025spend}.
+    \item \textbf{Endogenous wealth, learning, and ``time of perils'' dynamics.} Macroeconomic analyses of existential risk show that optimal mitigation timing depends on whether economic growth outpaces risk accumulation \citep{trammell2026growth} and on the option value of delaying irreversible deployments while scientific knowledge accumulates \citep{jones2024dilemma}. A timeless scalar $p(\mathrm{doom})$ erases all state-dependence of the decision problem.
+\end{enumerate}
+
+\subsection{Definitional, Conditional, and Horizon Ambiguity}
+
+Third, because $p(\mathrm{doom})$ lacks a standardized specification protocol, different speakers routinely answer fundamentally different questions while using the same symbol. This variation spans at least four hidden degrees of freedom (Table~\ref{tab:freedoms}).
+
+\begin{table}[htbp]
+\centering
+\caption{Four hidden degrees of freedom concealed by scalar $p(\mathrm{doom})$ statements.}
+\label{tab:freedoms}
+\footnotesize
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{3.7cm}p{4.7cm}@{}}
+\toprule
+\textbf{Hidden Dimension} & \textbf{Common Variant A} & \textbf{Common Variant B} & \textbf{Analytical Effect on Number} \\
+\midrule
+1. Outcome Scope & Strict human extinction ($\ge 99\%$--$100\%$ mortality) & Permanent disempowerment, lock-in, or ``things go really badly'' & Broadening scope strictly increases probability (often $2\times$--$5\times$) and mixes unlike severities. \\
+2. Causal Pathway & Autonomous misaligned power-seeking AI (``rogue AI'') & Any AI-accelerated catastrophe (bio/cyber misuse, war, systemic drift) & Multi-pathway aggregates exceed single-pathway estimates; obscures targeted remedies. \\
+3. Conditioning Event & Unconditional (includes odds AGI/ASI is never built) & Conditional on achieving AGI/HLMI or transformative AI (TAI) & By Bayes' rule, $P(\mathrm{doom}) = P(\mathrm{TAI})\cdot P(\mathrm{doom}\mid\mathrm{TAI})$; conflating them creates spurious disagreement. \\
+4. Horizon \& Policy & Near-term window (10--30 yr), status-quo or \emph{expected} intervention & Century / unbounded horizon (100 yr+), fixed current policy & Longer horizons accumulate hazard; assumptions about future regulatory response flip estimates endogenously. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Empirical evidence directly reflects these confounds. In \citet{carlsmith2022powerseeking}'s explicit decomposition of existential risk from misaligned power-seeking AI by 2070, multiplying distinct conditional premises yields roughly 5\% (later updated upward by the author), making explicit which link in the causal chain drives disagreement. By contrast, public statements compiled in Table~\ref{tab:estimates} routinely omit whether the quoted value is conditional on AGI arriving, whether it covers human extinction or broader catastrophic disruption, whether it assumes baseline governance or endogenous society-wide adaptation, and over which calendar interval it runs. Two speakers quoting ``20\%''---one meaning 20\% unconditional probability of human extinction by 2100, the other meaning 20\% conditional probability of severe irreversible loss within a decade of building transformative AI---are not in agreement. Conversely, two researchers holding identical beliefs about the physical world can report values separated by an order of magnitude simply because one conditions on AGI and adopts a century horizon while the other does not \citep{grace2025thousands,danish2026pdoom}.
+
+\section{Formalizing Expectation of Harm}
+
+Replacing $p(\mathrm{doom})$ with an expectation of harm requires moving from an unspecified scalar event probability to a structured triple: an outcome space, a probability measure (ideally resolved over time and causal pathways), and an explicit severity or disvalue function defined relative to a transparent baseline.
+
+\subsection{Discrete, Continuous, and Measure-Theoretic Formulations}
+
+Let outcomes (world states or civilizational trajectories) be indexed by $i \in \mathcal{I}$, each occurring with probability $P_i \ge 0$ ($\sum_i P_i = 1$) and carrying an associated severity or disvalue $S_i$ measured relative to a specified reference baseline $V_0$: $S_i = V_0 - V_i$. Under this convention, $S_i > 0$ denotes net harm (loss relative to baseline), $S_i = 0$ denotes neutrality, and $S_i < 0$ allows representation of net upside benefits when evaluating full transformative-AI distributions \citep{cottonbarratt2015definitions}. For the discrete outcome space, the expectation of harm is:
+\begin{equation}
+E[\mathrm{Harm}] = \sum_{i \in \mathcal{I}} S_i \, P_i. \label{eq:discrete}
+\end{equation}
+Equivalently, when harm severity is represented as a continuous random variable $S$ with probability density function $p(s)$ over support $\mathcal{S} \subseteq \mathbb{R}$,
+\begin{equation}
+E[\mathrm{Harm}] = \int_{\mathcal{S}} s \, p(s) \, ds. \label{eq:continuous}
+\end{equation}
+Because realistic AI risk distributions combine continuous variation across intermediate harms (economic shocks, mortality tolls, partial erosion of autonomy) with discrete atoms (point masses at $s = 0$ for benign/contained outcomes and at $s = S_{\max}$ for human extinction), the mathematically cleanest unifying representation is the Lebesgue--Stieltjes integral with respect to the cumulative distribution function $F(s) = \Pr(S \le s)$:
+\begin{equation}
+E[\mathrm{Harm}] = \int_{\mathcal{S}} s \, dF(s) = \sum_{j \in \mathcal{A}} s_j \, \Delta F(s_j) + \int_{\mathcal{S} \setminus \mathcal{A}} s \, f_{\mathrm{ac}}(s) \, ds, \label{eq:ls}
+\end{equation}
+where $\mathcal{A}$ indexes any discrete point-mass outcomes with jumps $\Delta F(s_j) = F(s_j) - F(s_j^-)$, and $f_{\mathrm{ac}}(s)$ is the absolutely continuous density component. Restricting attention strictly to \emph{downside} harm---$S^+ = \max(0, V_0 - V)$---measures expected gross harm, whereas retaining negative values yields full net negative expected value $-E[V - V_0]$. Distinguishing gross downside harm from net expected value prevents severe catastrophic losses from being silently offset in summary reporting against uncertain utopian upside \citep[``existential hope'';][]{cottonbarratt2015definitions}, while still allowing both sides of the distribution to enter policy cost--benefit analysis symmetrically \citep{jones2024dilemma,growiec2026economics}.
+
+Specifying the reference baseline $V_0$ is itself analytically consequential. Three baselines recur in the literature: (i) \emph{status-quo continuation} ($V_0^{\mathrm{SQ}}$), continuing current population, living standards, and institutions; (ii) \emph{counterfactual non-AI trajectory} ($V_0^{\neg\mathrm{AI}}$), representing expected human history given non-AI progress and baseline risks; and (iii) \emph{full long-term potential} ($V_0^{\mathrm{pot}}$), the value of an optimally flourished civilization \citep{bostrom2013priority,ord2020precipice}. Because changing $V_0$ shifts $E[\mathrm{Harm}]$ additively by $\Delta V_0$ for fixed $V_i$, every published figure should declare its baseline; crucially, policy \emph{differences} $\Delta E[\mathrm{Harm}](a, a') = E[V(a) - V(a')]$ are invariant to constant shifts in $V_0$.
+
+\subsection{Severity Units and Axiological Recovery}
+
+The severity function $S: \Omega \to \mathbb{R}$ translates physical and institutional outcomes into decision-relevant units. Four canonical unit families span the empirical and philosophical literature: (1) \emph{direct fatalities} ($S^{\mathrm{mort}}$), enabling comparison with disasters, wars, and pandemics; (2) \emph{health-adjusted welfare and monetary valuation} ($S^{\mathrm{QALY}}, S^{\mathrm{VSL}}$), such as quality-adjusted life-years or monetized losses anchored to Value of a Statistical Life benchmarks (e.g., U.S.\ regulatory values around \$10 million per life; \citealp{jones2025spend}); (3) \emph{fraction of long-term potential foregone} ($S^\phi \in [0, 1]$), defined as $\phi(\omega) = (V_0^{\mathrm{pot}} - V(\omega))/V_0^{\mathrm{pot}}$ \citep{cottonbarratt2015definitions}; and (4) \emph{concave / risk-averse welfare loss} ($S^u$), such as CRRA utility $u(c) = c^{1-\eta}/(1-\eta)$ with $\eta > 1$, penalizing correlated mass losses more steeply than sums of independent individual losses \citep{weitzman2009modeling,martin2015scylla}.
+
+A central virtue of this formalism is that it neither forces nor precludes longtermism; rather, it nests both binary threshold metrics and standard longtermist conclusions as limiting cases.
+
+\begin{proposition}[Generalization and Limiting Behavior]
+Consider a severity function $S: [0, 1] \to [0, \infty)$ over normalized harm $s$, with outcomes partitioned into negligible harm ($s \approx 0$), intermediate non-existential harms $\mathcal{I}_{\mathrm{int}}$ carrying aggregate probability $P_{\mathrm{int}}$ and conditional mean severity $\bar{S}_{\mathrm{int}}$, and near-total existential loss $\mathcal{I}_{\mathrm{ext}}$ carrying probability $P_{\mathrm{ext}}$ and severity $S_{\mathrm{ext}}$. Then:
+\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{Recovery of $p(\mathrm{doom})$:} If $S(s) = \mathbb{I}(s \ge s^*)$, then $E[\mathrm{Harm}] = \Pr(S \ge s^*) = p(\mathrm{doom})$.
+    \item \textbf{Longtermist tail dominance:} Whenever $P_{\mathrm{ext}} S_{\mathrm{ext}} / (P_{\mathrm{int}} \bar{S}_{\mathrm{int}}) \gg 1$---for instance, when totalist aggregation over future generations implies $S_{\mathrm{ext}} / \bar{S}_{\mathrm{int}} \gtrsim 10^6$ while $P_{\mathrm{ext}} / P_{\mathrm{int}} \gtrsim 10^{-2}$---expected harm converges asymptotically to $P_{\mathrm{ext}} S_{\mathrm{ext}}$, recovering the canonical longtermist result \citep{bostrom2013priority,ord2020precipice}.
+    \item \textbf{Intermediate-harm dominance:} Whenever $P_{\mathrm{int}} \bar{S}_{\mathrm{int}} \gtrsim P_{\mathrm{ext}} S_{\mathrm{ext}}$---as under near-term mortality baselines, high time-discount rates, or elevated probabilities of severe lock-in and decimation---$E[\mathrm{Harm}]$ automatically weights intermediate outcomes proportionally without altering the mathematical definition of risk.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Statement~(1) holds by definition of the expectation of an indicator random variable. Statements~(2) and~(3) follow immediately from the law of total expectation over the disjoint partition $\{\mathcal{I}_0, \mathcal{I}_{\mathrm{int}}, \mathcal{I}_{\mathrm{ext}}\}$ with $S \approx 0$ on $\mathcal{I}_0$: $E[\mathrm{Harm}] = P_{\mathrm{ext}} S_{\mathrm{ext}}(1 + \rho)$ where $\rho = (P_{\mathrm{int}} \bar{S}_{\mathrm{int}})/(P_{\mathrm{ext}} S_{\mathrm{ext}})$. As $\rho \to 0$, $E[\mathrm{Harm}]/(P_{\mathrm{ext}} S_{\mathrm{ext}}) \to 1$; when $\rho \ge 1$, intermediate harms account for at least half of expected harm.
+\end{proof}
+
+Proposition~2 highlights why adopting $E[\mathrm{Harm}]$ resolves a persistent source of cross-camp misunderstanding. Scalar $p(\mathrm{doom})$ implicitly embeds the step-function axiology $S(s) = \mathbb{I}(s \ge s^*)$, assigning zero marginal weight to saving millions of lives below $s^*$ and zero marginal weight to reducing harm above $s^*$. By making $S$ explicit, $E[\mathrm{Harm}]$ allows near-termists, governance pragmatists, economists, and longtermists to share identical probabilistic risk representations while disagreeing transparently about $S$.
+
+\subsection{Risk Curves, Exceedance Surfaces, and Dynamic Integration}
+
+Two distinct traditions use the phrase ``risk curve.'' In classical engineering PRA \citep{farmer1967siting,usnrc1975wash1400,kaplan1981quantitative}, an $F$--$N$ or \emph{consequence-exceedance curve} plots, for a fixed horizon $T$, the probability (or annual frequency) of suffering harm of \emph{at least} magnitude $s$: $s \mapsto R(s, T)$. In AI safety commentary, \citet{casper2026commentary} proposes a \emph{time-indexed threshold risk curve} plotting, for a fixed severity threshold $s_k$ (e.g., $>90\%$ human mortality), the cumulative probability that harm exceeds $s_k$ by successive calendar dates $t$: $t \mapsto R(s_k, t)$.
+
+These two curves are orthogonal cross-sections of a single \textbf{bivariate exceedance surface} over severity and time:
+\begin{equation}
+R(s, t) = \Pr\!\left(\max_{0 \le u \le t} H(u) \ge s\right) = \Pr(\tau_s \le t), \label{eq:surface}
+\end{equation}
+where $H(u) \ge 0$ is cumulative (or peak-irreversible) AI-triggered harm realized by time $u$, and $\tau_s = \inf\{u \ge 0 : H(u) \ge s\}$ is the first-passage time across severity threshold $s$. By construction, $R(s, t)$ is monotonically non-increasing in $s$ and monotonically non-decreasing in $t$, with $R(0, t) = 1$.
+
+For any non-negative severity random variable at fixed horizon $T$, the \textbf{tail-integral identity} converts the severity exceedance curve directly into expected harm:
+\begin{equation}
+E[\mathrm{Harm}(T)] = \int_0^\infty R(s, T)\,ds, \label{eq:tail}
+\end{equation}
+and for a finite set of ordered thresholds $0 = s_0 < s_1 < \dots < s_K$ with monotonically non-decreasing severities $0 = S_0 \le S_1 \le \dots \le S_K$, Abel summation yields the exact discrete counterpart:
+\begin{equation}
+E[\mathrm{Harm}(T)] = \sum_{k=1}^{K} (S_k - S_{k-1})\,R(s_k, T) = \sum_{k=1}^{K} S_k\,\big[R(s_k, T) - R(s_{k+1}, T)\big], \label{eq:abel}
+\end{equation}
+with $R(s_{K+1}, T) \equiv 0$. Equation~\eqref{eq:abel} operationalizes \citet{casper2026commentary}'s threshold curves directly into an expected-harm statistic for any non-decreasing severity schedule $\{S_k\}$.
+
+Incorporating temporal dynamics yields the instantaneous \textbf{hazard rate} at threshold $s$,
+\begin{equation}
+h_s(t) = -\frac{\partial}{\partial t}\ln\big(1 - R(s, t)\big) = \frac{f_{\tau_s}(t)}{1 - R(s, t)}, \label{eq:hazard}
+\end{equation}
+so that $R(s, t) = 1 - \exp\!\left(-\int_0^t h_s(u)\,du\right)$. Introducing a discount factor $e^{-rt}$ ($r = 0$ for strict time-neutrality) and an independent competing background-hazard survival probability $Q_{\mathrm{bg}}(t) = \exp\!\left(-\int_0^t h_{\mathrm{bg}}(u)\,du\right)$ yields the \textbf{time-weighted expected harm}:
+\begin{equation}
+E_r[\mathrm{Harm}] = \int_0^\infty \int_0^T e^{-rt}\, Q_{\mathrm{bg}}(t)\, \frac{\partial R(s, t)}{\partial t}\, dt\, ds. \label{eq:dynamic}
+\end{equation}
+Three further extensions strengthen operational rigor: (i) \emph{causal pathway decomposition}, $E[\mathrm{Harm}] = \sum_{m=1}^{M} E[\mathrm{Harm}_m]$ across mutually exclusive primary failure modes (or competing-risks hazard summation $h_{\mathrm{tot}}(t) = \sum_m h_m(t)$ for overlapping hazards; \citealp{hendrycks2023overview}); (ii) \emph{second-order epistemic uncertainty}, following \citet{kaplan1981quantitative}'s level-2 definition $\mathbb{E}_\pi\!\left[\int s\,dF_\theta(s)\right]$, pairing means with credible bands on $R(s, t)$ and $E[\mathrm{Harm}_\theta]$ across structural models $\theta$; and (iii) \emph{tail-dispersion summaries} such as Conditional Value at Risk, $\mathrm{CVaR}_\alpha = \frac{1}{1-\alpha}\int_\alpha^1 F^{-1}(p)\,dp$, preserving sensitivity to extreme tail shape under risk or ambiguity aversion.
+
+\subsection{Decision-Theoretic Resource Allocation}
+
+In subjective expected utility theory \citep{vnm1944theory,savage1954foundations}, risk governance selects a portfolio $a \in \mathcal{A}$ maximizing net expected welfare relative to status quo $a_0$:
+\begin{equation}
+\Delta W(a) = \underbrace{\big(E[\mathrm{Harm}\mid a_0] - E[\mathrm{Harm}\mid a]\big)}_{\Delta E[\mathrm{Harm}](a)} - C(a) - \Delta B(a), \label{eq:welfare}
+\end{equation}
+where $C(a)$ denotes direct economic, institutional, and liberty costs, and $\Delta B(a)$ captures any foregone positive benefits (such as delayed medical or productivity gains; \citealp{jones2024dilemma}). At an interior optimum over continuous expenditures $x_j$, marginal expected harm averted per unit cost (adjusted for marginal foregone benefits) equalizes across funded interventions: $(-\partial E[\mathrm{Harm}]/\partial x_j)/(1 + \partial B/\partial x_j) = \lambda$. Importantly, when society faces \emph{multiple} interdependent catastrophic hazards---AI risk, engineered pandemics, nuclear conflict, extreme climate change---\citet{martin2015scylla} prove that naive standalone cost--benefit tests fail because averting one catastrophe alters the marginal value of averting others (``benefits add, but costs multiply'' in multiplicative-loss CRRA models). Operating directly in additive welfare or utility-loss units inside a joint competing-risks framework accommodates this interdependence seamlessly, whereas comparing separate scalar probabilities cannot even formulate the trade-off.
+
+\section{Advantages}
+
+\subsection{Outcome Gradation}
+
+The first practical advantage of $E[\mathrm{Harm}]$ is restoring visibility to intermediate catastrophes and non-extinction lock-in trajectories. Figure~\ref{fig:gradation} demonstrates this using two stylized continuous severity distributions over normalized harm $s \in [0, 1]$ with binary ``doom'' threshold $s^* = 0.90$, constructed analytically so that $R_A(0.90) = R_B(0.90) = 0.050000$---an identical $p(\mathrm{doom}) = 5.0\%$ matching the survey median of \citet{grace2025thousands}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_severity_gradation.png}
+\caption{Stylized illustration of severity-gradation blindness in binary threshold metrics. \textbf{(a)} Two normalized harm density profiles---Profile~A (bimodal tail-concentrated: 87\% near-zero beta component, 8\% moderate shock component, 5\% catastrophic tail on $[0.90, 1.0]$) and Profile~B (heavy intermediate and lock-in profile: 42\% near-zero, 38\% decimation/shock component, 15\% severe lock-in component, and the identical 5\% catastrophic tail). Inset zooms into $s \ge 0.20$. \textbf{(b)} Corresponding exceedance risk curves $R(s) = \Pr(S \ge s)$ intersecting exactly at $(0.90, 0.05)$. Shaded areas equal expected harm via Eq.~\eqref{eq:tail}: $E[\mathrm{Harm}]_A = 0.101$ versus $E[\mathrm{Harm}]_B = 0.326$, a $3.22\times$ divergence invisible to $p(\mathrm{doom})$. Analytical illustration, not an empirical forecast.}
+\label{fig:gradation}
+\end{figure}
+
+The common catastrophic tail above $s^* = 0.90$ has conditional mean $0.968$ and contributes exactly $0.0484$ to expected harm under both profiles. Below $s^*$, however, Profile~A assigns only $5.9\%$ probability to $[0.20, 0.90)$ and $0.7\%$ to $[0.50, 0.90)$, whereas Profile~B assigns $50.6\%$ to $[0.20, 0.90)$ and $24.4\%$ to $[0.50, 0.90)$. Integrating the exceedance curves via Eq.~\eqref{eq:tail} yields $E[\mathrm{Harm}]_A = 0.1012$ and $E[\mathrm{Harm}]_B = 0.3259$---an absolute gap of $0.2247$ and a \textbf{$3.22\times$ ratio}. Under $p(\mathrm{doom})$, both landscapes appear equally hazardous.
+
+\subsection{Temporal Resolution and Dynamic Prioritization}
+
+The second advantage is making risk \emph{timing} explicit. Figure~\ref{fig:temporal} compares two stylized cumulative exceedance curves $R(s^*, t)$ over $t \in [2025, 2100]$ calibrated to reach the \textbf{exact same} endpoint $R(s^*, 2100) = 10.0\%$ (matching \citealp{ord2020precipice}'s century estimate for unaligned AI).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_temporal_risk_curves.png}
+\caption{Stylized illustration of temporal silence and intervention preference reversal at fixed cumulative $p(\mathrm{doom}) = 10.0\%$. \textbf{(a)} Cumulative exceedance curves $R(s^*, t)$ for Trajectory~1 (front-loaded acute hazard, Gamma shape peaking in 2037) and Trajectory~2 (back-loaded gradual accumulation, Beta shape peaking in 2080), diverging sharply by 2050 ($8.9\%$ vs.\ $0.5\%$) before converging identically to $10.0\%$ in 2100. \textbf{(b)} Instantaneous hazard rates $h_1(t), h_2(t)$ (per $1{,}000\text{ yr}^{-1}$) overlaid with active windows of Intervention~I (rapid governance/evaluation safeguards, 2027--2047, $-30\%$ hazard) and Intervention~II (foundational alignment/global treaty regime, 2040--2100, $-45\%$ hazard). \textbf{(c)} Resulting cumulative risk averted $\Delta R(s^*, 2100)$ in percentage points (pp): Intervention~I wins on Trajectory~1 ($2.35$ vs.\ $2.06$ pp), whereas Intervention~II wins overwhelmingly on Trajectory~2 ($4.34$ vs.\ $0.08$ pp). Analytical illustration, not an empirical forecast.}
+\label{fig:temporal}
+\end{figure}
+
+Identical $p(\mathrm{doom}) = 10.0\%$ masks an \textbf{eighteenfold mid-century gap}: by 2050, cumulative risk reaches $8.93\%$ on Trajectory~1 versus $0.48\%$ on Trajectory~2 ($2.41\%$ vs.\ $0.01\%$ by 2035). Evaluating the two candidate interventions produces a \textbf{complete preference reversal}. On Trajectory~1 (acute risk peaking in 2037), Intervention~I reduces cumulative risk to $7.65\%$ (\textbf{$2.35$ pp averted}, $23.5\%$ relative cut), outperforming Intervention~II ($7.94\%$, \textbf{$2.06$ pp averted}, $20.6\%$ relative cut); adding a $2\%/\mathrm{yr}$ discount rate widens the margin further ($1.83$ vs.\ $1.35$ pp discounted). On Trajectory~2 (gradual accumulation peaking in 2080), Intervention~I expires before the hazard peaks, averting only \textbf{$0.08$ pp} ($0.8\%$ relative; $0.06$ pp discounted at $2\%$), whereas Intervention~II averts \textbf{$4.34$ pp} ($43.4\%$ relative; $1.69$ pp discounted at $2\%$)---over \textbf{$54\times$} larger undiscounted impact. When an analyst places substantial credence on both profiles, rational allocation diversifies across lags rather than betting exclusively on either horizon.
+
+\subsection{Decision Relevance and Economic Transparency}
+
+A third advantage of $E[\mathrm{Harm}]$ is seamless alignment with macroeconomic cost--benefit analysis. \citet{jones2025spend} notes that U.S.\ federal regulatory agencies routinely value a statistical life at roughly \$10 million; avoiding even a $1\%$ mortality risk implies a back-of-the-envelope willingness to pay of roughly \$100,000 per person---exceeding 100\% of annual per capita GDP---so that over a two-decade arrival window, annual investments on the order of 5\% of GDP can be justified depending on effectiveness. In a full dynamic growth-and-mortality calibration (compared against COVID-19 mortality benchmarks), \citet{jones2025spend} finds that for most scenarios and parameters considered, spending \textbf{at least 1\% of GDP annually} to mitigate AI existential risk is justified \emph{purely on the welfare of the currently living generation}, with zero weight on unborn generations. Introducing even modest intergenerational altruism ($N_F = 1$ effective future generation at $V_F = 2 V_{t+1}$) raises optimal spending in one calibrated case from 15.8\% to 29.5\% of GDP \citep{jones2025spend}.
+
+Complementary models reinforce this transparency: \citet{jones2024dilemma} frames transformative AI as an explicit trade-off between growth/medical breakthroughs and irreversible existential loss; \citet{trammell2026growth} analyze ``time of perils'' growth-versus-safety dynamics; and \citet{growiec2026economics} embed existential risk directly inside macroeconomic expected-utility scenarios. Framing risk as $E[\mathrm{Harm}]$ clarifies that society invests in safety not because catastrophe is probable ($>50\%$), but because probability times stakes is large relative to marginal mitigation cost---and conversely signals \emph{against} heavy spending whenever both risk and mitigation effectiveness are sufficiently low \citep{jones2025spend}.
+
+\subsection{Communication and Interoperability Across High-Hazard Domains}
+
+Fourth, $E[\mathrm{Harm}]$ harmonizes AI risk assessment with the analytical vocabulary used across mature high-hazard domains (Table~\ref{tab:domains}). Neither nuclear regulators, climate economists, nor epidemiologists compress an entire threat landscape into an unconditional probability of global disaster.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-domain comparison of quantitative catastrophic risk frameworks.}
+\label{tab:domains}
+\footnotesize
+\begin{tabular}{@{}p{2.6cm}p{2.8cm}p{2.3cm}p{2.5cm}p{2.8cm}p{2.1cm}@{}}
+\toprule
+\textbf{Domain} & \textbf{Primary Metric(s)} & \textbf{Severity Unit(s)} & \textbf{Temporal Structure} & \textbf{Tail Uncertainty} & \textbf{Key Refs.} \\
+\midrule
+Nuclear Safety (PRA) & $F$--$N$ / Farmer curves; CDF; expected fatalities & Curies; fatalities ($N$); economic cost & Annual freq.\ (/reactor-yr); plant life & Level-2 curve family; Bayesian updates & \citet{farmer1967siting,usnrc1975wash1400,kaplan1981quantitative} \\
+Climate Economics (IAMs) & Social Cost of Carbon; expected discounted damage & \% GDP loss; welfare-eq.\ consumption; deaths & Century trajectories ($2020$--$2200+$), rate $r$ & Fat-tail analysis; extreme scenarios ($\ge 10$--$25\%$ pop.) & \citet{weitzman2009modeling,nordhaus2017revisiting,kemp2022endgame,barrage2024dice} \\
+Pandemic \& Biosecurity & Return period; exceedance curve; expected deaths / QALYs & Deaths; QALYs/DALYs; GDP lost & Annual rate $\lambda$; lifetime prob.\ $P_{\mathrm{life}}$ & Extreme-value tails; multi-model bounds & \citet{millett2017biosecurity,marani2021epidemics} \\
+AI Risk (Legacy) & Scalar $p(\mathrm{doom})$ & Implicit binary cutoff & Usually omitted & Rarely reported & \citet{roose2023pdoom,danish2026pdoom} \\
+AI Risk (Proposed) & $E[\mathrm{Harm}]$, $R(s,t)$, $\mathrm{CVaR}_\alpha$, pathway sum & Lives/QALYs, VSL/GDP, $\phi$, CRRA utility & Horizons $t_m$; hazards $h_s(t)$; lags & Epistemic bands $\pi(\theta)$; axiology tables & This paper; \citet{casper2026commentary} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In nuclear engineering, \citet{farmer1967siting} and \citet{usnrc1975wash1400} established safety standards using probability-versus-consequence limit lines. In climate policy, IAMs price marginal damages via the Social Cost of Carbon \citep{nordhaus2017revisiting,barrage2024dice}, while fat-tail theorists \citep{weitzman2009modeling} and catastrophic-scenario studies \citep{kemp2022endgame} analyze extreme damage tails within that same expectation-based architecture. In epidemiology, \citet{marani2021epidemics} estimate a 523-year mean recurrence time for unconstrained extreme epidemics (implying a 17\% 100-year lifetime probability, or 44\% under tripled emergence rates), while \citet{millett2017biosecurity} evaluate biosecurity spending in expected cost per QALY saved (from roughly \$0.12--\$1,600 including future generations to \$110,000--\$16 million per life-year in conservative near-term discounted models). Adopting $E[\mathrm{Harm}]$ and $R(s, t)$ brings AI governance into this shared scientific standard.
+
+\section{Challenges and Subjectivity}
+
+\subsection{Normative Contestability in the Severity Function $S$}
+
+Unlike a physical event probability, the severity function $S$ encodes explicit value judgments across four major normative axes: (i) \emph{population ethics and future generations} \citep{parfit1984reasons,bostrom2013priority,greaves2021strong}; (ii) \emph{social time discounting} ($r = 0\%$ vs.\ $2\%$--$5\%$; \citealp{nordhaus2017revisiting,millett2017biosecurity}); (iii) \emph{disvalue of lock-in versus extinction} \citep{macaskill2022whatweowe,kulveit2025gradual}; and (iv) \emph{moral patienthood and negative-value suffering states}. Crucially, $p(\mathrm{doom})$ does not escape these value judgments---it conceals them inside an unstated binary cutoff. Figure~\ref{fig:axiology} demonstrates the alternative: holding the \textbf{empirical probability matrix fixed} (matching Appendix~\ref{app:worked}, where $R(s_4, 2100) = 5.0\%$) while varying $S$ explicitly reveals exactly which normative disagreement drives policy divergence.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_axiology_sensitivity.png}
+\caption{\textbf{(a)} Empirical heterogeneity of published $p(\mathrm{doom})$ estimates on a logarithmic probability scale, grouped by stated definition and time horizon (arrows denote upper/lower bounds; vertical dotted interval on Christiano indicates separate 10--20\% takeover estimate; \citealp{grace2025thousands} plots median 5\% circle and mean 9\% diamond). \textbf{(b)} Stylized axiological decomposition of total $E[\mathrm{Harm}]$ computed on the \textbf{exact same} 4-tier discrete probability distribution from Appendix~\ref{app:worked} ($P_1=26\%$ disruption, $P_2=10\%$ decimation, $P_3=9\%$ lock-in, $P_4=5\%$ extinction; 50\% below Tier~1). Near-term direct welfare ($E = 0.792$ B life-eq.) spreads weight across all tiers (6.6\%, 18.9\%, 22.7\%, 51.8\%); bounded intergenerational welfare ($E = 0.1197\;\phi$) places nearly equal weight on lock-in (41.4\%) and extinction (41.8\%); totalist longtermism ($10^{16}$ life-eq.\ benchmark, $E = 7.70\times 10^{14}$ lives-eq.) shrinks recoverable shocks to $<0.001\%$ while keeping 35.1\% on lock-in and 64.9\% on extinction. Panel~(a) depicts verified empirical/public sources; Panel~(b) is an illustrative worked calculation.}
+\label{fig:axiology}
+\end{figure}
+
+Figure~\ref{fig:axiology}(b) yields a striking diagnostic insight. Even holding probabilities constant, moving from a living-cohort metric to a bounded intergenerational metric elevates permanent lock-in from 22.7\% to 41.4\% of total expected harm---virtually tying extinction (41.8\%). Moving further to a conservative totalist benchmark ($10^{16}$ lives-eq., ignoring space colonization; \citealp{bostrom2013priority}) collapses recoverable shocks (Tiers~1--2) below $0.001\%$ while preserving a 35.1\% share for permanent lock-in (when valued at 30\% of potential) and 64.9\% for extinction. (Valuing lock-in at 10\% of potential instead pushes extinction above 85\% while leaving recoverable shocks negligible.) Thus $E[\mathrm{Harm}]$ cleanly separates factual beliefs from normative weights so stakeholders can audit each independently.
+
+\subsection{Deep Epistemic Uncertainty, Fat Tails, and Pascalian Sensitivity}
+
+No shift in mathematical notation creates empirical data where none exists. As \citet{narayanan2026unreliable} emphasize, forecasting unprecedented technological catastrophes lacks both a robust historical reference class and a consensual causal theory; calibration feedback loops are absent. Under these conditions, $E[\mathrm{Harm}]$ remains a \textbf{subjective decision-theoretic summary statistic}, not a physical measurement. Moreover, extreme severity functions interact dangerously with fat-tailed structural uncertainty: Weitzman's (2009) ``Dismal Theorem'' shows how Bayesian uncertainty over unknown parameters induces fat-tailed predictive distributions capable of causing formal expected-utility divergence, while \citet{tarsney2023epistemic} highlights ``Pascalian fanaticism,'' where minuscule differences in uncalibratable tail probabilities ($10^{-6}$ vs.\ $10^{-7}$) overwhelm well-evidenced near-term interventions.
+
+Three safeguards mitigate these pathologies: (1) \emph{never report bare $E[\mathrm{Harm}]$ alone}---always publish underlying risk curves $R(s, t)$, epistemic credible bands across structural models $\theta$, and tier decompositions showing what share comes from near-term hazards versus extreme tails; (2) \emph{attach explicit analytic confidence ratings} separating evidentiary reliability, range of reasonable opinion, and responsiveness to new evidence \citep{friedman2018confidence,bengio2026iasr}; and (3) \emph{test cross-axiological robustness}, prioritizing interventions that score well under both near-term VSL and longtermist potential benchmarks.
+
+\subsection{Practical Operationalization: From Scalar Surveys to Multi-Threshold Elicitation}
+
+To minimize cognitive burden while eliminating definitional ambiguity, future expert surveys---building on \citet{grace2025thousands} and \citet{karger2023xpt}---should adopt \citet{casper2026commentary}'s threshold risk-curve approach inside a compact multi-threshold, multi-horizon matrix (Table~\ref{tab:survey}).
+
+\begin{table}[htbp]
+\centering
+\caption{Prototype multi-threshold, multi-horizon elicitation matrix separating descriptive forecasts from normative weighting.}
+\label{tab:survey}
+\footnotesize
+\begin{tabular}{@{}p{7.1cm}cccc@{}}
+\toprule
+\textbf{Harm Tier \& Operational Threshold (Physical / Institutional Anchor)} & \textbf{By 2035} & \textbf{By 2055} & \textbf{By 2100} & \textbf{Confidence (E/R/U)} \\
+\midrule
+\textbf{Tier 1 --- Severe Global Disruption:} AI-triggered event(s) causing $\ge 1\%$ global mortality eq.\ ($\sim$80M deaths) or $\ge 10\%$ GDP loss, recoverable & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & [L/M/H] \\
+\textbf{Tier 2 --- Global Catastrophe / Decimation:} $\ge 10\%$ global population loss eq.\ ($\sim$800M deaths; \citealp{kemp2022endgame}) or multi-year core infrastructure collapse & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & [L/M/H] \\
+\textbf{Tier 3 --- Permanent Lock-in / Disempowerment:} Humans survive, but AI enables irreversible loss of collective agency or value lock-in lasting centuries & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & [L/M/H] \\
+\textbf{Tier 4 --- Human Extinction / Near-Total Loss:} $\ge 99\%$ population loss or permanent end of Earth-originating civilization & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & $[\,\cdot\,]\%$ & [L/M/H] \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.3em}\raggedright\scriptsize\textit{Required metadata:} (i) Conditional vs.\ unconditional framing (with separate item for $P(\mathrm{TAI\ by\ } t)$); (ii) Policy baseline (current trajectory vs.\ expected governance adaptation); (iii) Optional causal-pathway shares (misuse, misalignment, gradual systemic, conflict escalation); (iv) Analytic confidence triad: \textbf{E} = evidentiary reliability, \textbf{R} = range of reasonable disagreement (80\% interval), \textbf{U} = update responsiveness to near-term tests \citep{friedman2018confidence}.
+\end{table}
+
+Table~\ref{tab:survey} enforces monotonicity checks ($R(s_k, t_m) \ge R(s_{k+1}, t_m)$ and $R(s_k, t_m) \le R(s_k, t_{m+1})$), isolates descriptive probability beliefs from moral philosophy, enables Bayes-rule conversion between conditional and unconditional estimates, and preserves qualitative epistemic-confidence reporting. Appendix~\ref{app:worked} executes the exact quadrature pipeline on a filled-in Table~\ref{tab:survey} response.
+
+\section{Relation to Existing Work}
+
+\subsection{Longtermist Moral Philosophy and Existential Risk Theory}
+
+Our proposal is deliberately evolutionary: it refines presentation and operationalization rather than departing from the expected-value foundation already embedded in existential risk theory. \citet{bostrom2002existential} defined existential risk to encompass both extinction and permanent, drastic curtailment of humanity's potential; \citet{bostrom2013priority} evaluated existential risk reduction explicitly in expected-value terms using conservative non-spacefaring benchmarks ($>10^{16}$ future lives); and \citet{bostrom2014superintelligence} synthesized strategic pathways through which superintelligent systems could pose extinction or lock-in hazards. \citet{cottonbarratt2015definitions} directly critiqued binary definitions and proposed an expectation-based formulation measured in expected fraction of potential lost---paralleling Eq.~\eqref{eq:discrete} and $\phi$-units---alongside ``existential hope.'' \citet{ord2020precipice} estimated roughly a 1-in-6 total existential risk this century (1-in-10 for unaligned AI) against $<0.001\%$ of gross world product spent on targeted mitigation, revisiting those developments in \citet{ord2024revisited}, while \citet{macaskill2022whatweowe} and \citet{greaves2021strong} anchor longtermist prioritization in expected value across uncertain trajectories including lock-in. Conversely, critical analyses by \citet{thorstad2023highrisk} (cumulative vs.\ period risk, background risks, and population dynamics) and \citet{tarsney2023epistemic} (epistemic decay over deep time) show precisely why bare $p(\mathrm{doom})$ obscures the assumptions governing real cost-effectiveness.
+
+\subsection{Formal Economics of Transformative AI and Global Catastrophes}
+
+Welfare economics has long modeled catastrophic risk via expected utility and expected damages: \citet{matheny2007reducing} estimated expected value per dollar spent reducing extinction risk; \citet{weitzman2009modeling} characterized fat-tailed structural uncertainty in climate policy; and \citet{martin2015scylla} formalized multi-catastrophe interdependence. In transformative-AI economics, \citet{jones2024dilemma} weighs AI growth benefits against catastrophic loss, \citet{jones2025spend} calibrates optimal GDP mitigation shares via standard U.S.\ VSL benchmarks, \citet{trammell2026growth} model ``time of perils'' dynamics, and \citet{growiec2026economics}---despite invoking ``$p(\mathrm{doom})$'' in their title---evaluate welfare across full dynamic scenarios rather than treating a scalar threshold probability as a decision criterion. Shifting common AI safety discourse to $E[\mathrm{Harm}]$ brings public and technical discussion into alignment with the quantity these formal models already optimize.
+
+\subsection{Frontier AI Governance, Evaluations, and Risk Science}
+
+Finally, this paper synthesizes structured threat decomposition \citep{carlsmith2022powerseeking,hendrycks2023overview}, gradual-disempowerment frameworks \citep{kulveit2025gradual}, and scientific consensus reporting. Notably, the \emph{International AI Safety Report} series \citep{bengio2025iasr,bengio2026iasr} deliberately refrains from publishing a consensus $p(\mathrm{doom})$, organizing evidence instead by risk pathways, capability trends, and safeguard efficacy. Integrating \citet{casper2026commentary}'s threshold risk curves with \citet{kaplan1981quantitative}'s risk triplets $\langle \mathrm{scenario}, \mathrm{likelihood}, \mathrm{consequence}\rangle$ links empirical safety evaluations, governance policy, and expected-value decision theory inside one coherent reporting architecture.
+
+\section{Conclusion}
+
+As conversational shorthand, $p(\mathrm{doom})$ succeeded in focusing global attention on the possibility that advanced artificial intelligence could inflict irreversible civilizational harm. As an analytical metric, however, it is too coarse to bear the weight increasingly placed upon it. By collapsing graded outcomes into an ambiguous binary cutoff, remaining silent on timing, and leaving conditioning events and horizons unspecified, raw $p(\mathrm{doom})$ obscures the very distinctions governing sound prioritization and cross-domain comparability.
+
+Replacing---or systematically supplementing---$p(\mathrm{doom})$ with an expectation of harm, $E[\mathrm{Harm}]$, built atop an explicit bivariate exceedance surface $R(s, t)$, preserves the core insight that small probabilities of immense loss matter while improving precision for analysis and policy. It weights intermediate shocks and lock-in appropriately, separates acute near-term hazards from gradual compounding risks, maps directly onto cost--benefit and multi-risk portfolio rules, and harmonizes AI safety with nuclear, climate, and pandemic risk science. Subjectivity and deep uncertainty remain, but they move from hidden rhetorical defaults into explicit, auditable parameters.
+
+Three actionable steps follow: (1) \textbf{Survey designers and forecasters} should transition from standalone $p(\mathrm{doom})$ prompts to multi-threshold, multi-horizon exceedance matrices (Table~\ref{tab:survey}) paired with $P(\mathrm{TAI})$, policy-baseline declarations, and analytic confidence ratings; (2) \textbf{Researchers and economists} should report pathway-decomposed risk curves alongside $E[\mathrm{Harm}]$ under at least two explicit axiologies plus $\mathrm{CVaR}_\alpha$, testing intervention robustness across value disagreement; and (3) \textbf{Policymakers and standards bodies} should require concrete harm scenarios, conditional likelihoods, severity distributions, timing windows, and confidence disclosures rather than anchoring regulations or budgets on bare, undefined $p(\mathrm{doom})$ quotations.
+
+\appendix
+\section{Worked Operational Protocol: Deriving $E[\mathrm{Harm}]$ from a Discrete Risk-Curve Survey Response}
+\label{app:worked}
+
+Consider an illustrative analyst whose elicited cumulative exceedance matrix $R(s_k, t_m) = \Pr(\mathrm{Harm\ by\ } t_m \ge s_k)$ fills out Table~\ref{tab:survey}, yielding Table~\ref{tab:app_matrix} (whose bottom-right cell reproduces $p(\mathrm{doom}) = R(s_4, 2100) = 5.0\%$). This example matches Figure~\ref{fig:axiology}(b) exactly.
+
+\begin{table}[htbp]
+\centering
+\caption{Illustrative elicited cumulative exceedance matrix $R(s_k, t_m)$, incremental period probabilities $\Delta_t R$, and disjoint 2100 outcome-bin probabilities $P_k$.}
+\label{tab:app_matrix}
+\scriptsize
+\begin{tabular}{@{}p{4.3cm}ccccccc@{}}
+\toprule
+\textbf{Harm Tier ($k$)} & $R(s_k,2035)$ & $R(s_k,2055)$ & $R(s_k,2100)$ & $\Delta_{2025\text{--}35}$ & $\Delta_{2035\text{--}55}$ & $\Delta_{2055\text{--}2100}$ & \textbf{Bin $P_k$ (2100)} \\
+\midrule
+Tier 1: Severe disruption ($\ge 1\%$ pop.\ eq.) & 0.180 & 0.360 & 0.500 & 0.180 & 0.180 & 0.140 & $P_1 = 0.260$ \\
+Tier 2: Decimation ($\ge 10\%$ pop.\ eq.) & 0.060 & 0.150 & 0.240 & 0.060 & 0.090 & 0.090 & $P_2 = 0.100$ \\
+Tier 3: Permanent lock-in / disemp. & 0.020 & 0.070 & 0.140 & 0.020 & 0.050 & 0.070 & $P_3 = 0.090$ \\
+Tier 4: Human extinction ($\ge 99\%$ loss) & 0.005 & 0.025 & 0.050 & 0.005 & 0.020 & 0.025 & $P_4 = 0.050$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}\raggedright\scriptsize\textit{Note:} $P_k = R(s_k, 2100) - R(s_{k+1}, 2100)$ with $R(s_5, 2100) \equiv 0$, and $P_0 = 1 - R(s_1, 2100) = 0.500$, verifying $\sum_{k=0}^4 P_k = 1.000$.
+\end{table}
+
+Applying Eq.~\eqref{eq:abel} across three monotonically non-decreasing severity vectors $0 = S_0 \le S_1 \le S_2 \le S_3 \le S_4$ yields Table~\ref{tab:app_axiology}, confirming identical totals via both direct bin summation $\sum_k P_k S_k$ and Abel summation $\sum_k \Delta S_k R(s_k, 2100)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Expected harm decomposition at $T = 2100$ across three explicit severity functions (fixed matrix from Table~\ref{tab:app_matrix}).}
+\label{tab:app_axiology}
+\scriptsize
+\begin{tabular}{@{}p{2.9cm}p{2.8cm}p{2.9cm}p{2.9cm}p{1.9cm}p{2.1cm}@{}}
+\toprule
+\textbf{Axiology (Units)} & \textbf{$[S_1, S_2, S_3, S_4]$} & \textbf{$[\Delta S_1, \Delta S_2, \Delta S_3, \Delta S_4]$} & \textbf{$[P_1 S_1, P_2 S_2, P_3 S_3, P_4 S_4]$} & \textbf{$E[\mathrm{Harm}]$ (Check)} & \textbf{Shares (\%) $[T_1\text{--}T_4]$} \\
+\midrule
+1.\ Near-Term Direct (B lives-eq.) & $[0.20, 1.50, 2.00, 8.20]$ & $[0.20, 1.30, 0.50, 6.20]$ & $[0.052, 0.150, 0.180, 0.410]$ & \textbf{0.792} (0.792) & [6.57, 18.94, 22.73, 51.77] \\
+2.\ Bounded Intergen.\ ($\phi$ units) & $[0.02, 0.15, 0.55, 1.00]$ & $[0.02, 0.13, 0.40, 0.45]$ & $[0.0052, 0.0150, 0.0495, 0.0500]$ & \textbf{0.1197} (0.1197) & [4.34, 12.53, 41.35, 41.77] \\
+3.\ Totalist Longtermist (lives-eq.) & $[2{\times}10^8, 1.5{\times}10^9, 3{\times}10^{15}, 10^{16}]$ & $[2{\times}10^8, 1.3{\times}10^9, 3.00{\times}10^{15}, 7{\times}10^{15}]$ & $[5.2{\times}10^7, 1.5{\times}10^8, 2.7{\times}10^{14}, 5.0{\times}10^{14}]$ & $\mathbf{7.70{\times}10^{14}}$ ($7.70{\times}10^{14}$) & [0.00, 0.00, 35.06, 64.94] \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}\raggedright\scriptsize\textit{Note:} Exact total under Axiology~3 equals $770{,}000{,}202{,}000{,}000$ lives-eq., with $\Delta S_3 = 2{,}999{,}998{,}500{,}000{,}000$. Rounded percentage shares may differ from $100.00\%$ by $\pm 0.01\%$.
+\end{table}
+
+Finally, comparing three equal-cost interventions shifting probability mass to $P_0$ by 2100---Policy~$\alpha$ (bio/cyber resilience: $-5.0$ pp on $P_2$), Policy~$\beta$ (extreme loss-of-control safeguards: $-1.0$ pp on $P_4$), and Policy~$\gamma$ (democratic anti-lock-in checks: $-2.0$ pp on $P_3$)---yields exact rankings via $\Delta E[\mathrm{Harm}] = |\Delta P_k| S_k$:
+\begin{itemize}[leftmargin=1.6em]
+    \item \textbf{Axiology 1 (B lives-eq.):} $\alpha = 0.0750$, $\beta = 0.0820$, $\gamma = 0.0400 \implies \beta \succ \alpha \succ \gamma$.
+    \item \textbf{Axiology 2 ($\phi$ units):} $\alpha = 0.0075$, $\beta = 0.0100$, $\gamma = 0.0110 \implies \gamma \succ \beta \succ \alpha$.
+    \item \textbf{Axiology 3 (lives-eq.):} $\alpha = 7.50\times 10^7$, $\beta = 1.00\times 10^{14}$, $\gamma = 6.00\times 10^{13} \implies \beta \succ \gamma \succ \alpha$.
+\end{itemize}
+Under scalar $p(\mathrm{doom}) = 5\%$, Policies~$\alpha$ and $\gamma$ are completely invisible, and the source of disagreement between Axiologies~1, 2, and 3 remains hidden; under $E[\mathrm{Harm}]$, every factual belief and normative weight sits openly in the ledger.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

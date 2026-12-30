@@ -1,0 +1,32 @@
+{
+  "title": "Appendix A Worked Example (JSON Fixture)",
+  "s_star": "9/10",
+  "matrix": [
+    [0.18, 0.36, 0.50],
+    [0.06, 0.15, 0.24],
+    [0.02, 0.07, 0.14],
+    [0.005, 0.025, 0.05]
+  ],
+  "axiologies": [
+    {
+      "name": "Near-Term Direct Welfare",
+      "unit": "B lives-eq.",
+      "S": [0.20, 1.50, 2.00, 8.20]
+    },
+    {
+      "name": "Bounded Intergen. Welfare",
+      "unit": "phi",
+      "S": [0.02, 0.15, 0.55, 1.00]
+    },
+    {
+      "name": "Totalist Longtermist",
+      "unit": "lives-eq.",
+      "S": [200000000, 1500000000, 3e15, 1e16]
+    }
+  ],
+  "policies": [
+    { "name": "alpha", "dp": [0, 0.05, 0, 0] },
+    { "name": "beta",  "dp": [0, 0, 0, 0.01] },
+    { "name": "gamma", "dp": [0, 0, 0.02, 0] }
+  ]
+}
