@@ -2,7 +2,7 @@
 
 *从概率到期望：在人工智能生存风险评估中以期望损害替代 $p(\text{Doom})$（中英文研究论文 · 风格化模型与图表 · Lean 4 + Mathlib 形式化验证 · 精确有理数 CLI 审计工具）*
 
-> **Bilingual Research Report on `xiaohuzhu.xyz`:** *(pending live publication link)*
+> **Bilingual Research Report on `xiaohuzhu.xyz`:** [From Probability to Expectation — Bilingual Research Report](https://xiaohuzhu.xyz/2026/12/30/from-probability-to-expectation-expected-harm-ai-xrisk/)
 
 ![Stylized severity distributions and exceedance risk curves showing identical p(doom) = 5.0% yet 3.22x divergence in expected harm](figures/fig1_severity_gradation.png)
 
